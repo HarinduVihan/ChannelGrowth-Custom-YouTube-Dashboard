@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Share feedback, report an issue, or suggest a feature for ChannelGrowth." />
+<meta name="color-scheme" content="dark" />
+<title>Feedback - ChannelGrowth</title>
+<link rel="icon" href="assets/channel-growth-logo.svg?v=2" type="image/svg+xml" sizes="any" />
+<link rel="alternate icon" href="assets/channel-growth-logo-120.png?v=2" type="image/png" sizes="120x120" />
+<link rel="shortcut icon" href="favicon.ico?v=2" />
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1f232c;
+    --panel-3: #252a35;
+    --text: #e8eaed;
+    --muted: #8b93a1;
+    --muted-2: #6f7785;
+    --accent: #ff0033;
+    --accent-soft: rgba(255, 0, 51, 0.12);
+    --green: #34d399;
+    --border: #2a2f3a;
+    --border-soft: rgba(255, 255, 255, 0.06);
+    --shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(620px 420px at 12% -5%, rgba(255, 0, 51, 0.13), transparent 65%),
+      radial-gradient(760px 520px at 100% 5%, rgba(59, 160, 255, 0.1), transparent 65%);
+  }
+  a { color: #8ab4ff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 14px 26px;
+    border-bottom: 1px solid var(--border-soft);
+    background: rgba(15, 17, 21, 0.82);
+    backdrop-filter: blur(14px);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); text-decoration: none; }
+  .brand-mark {
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    object-fit: contain;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(255, 0, 51, 0.25);
+  }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-text strong { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand-text small { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .page-nav { display: flex; align-items: center; gap: 7px; }
+  .page-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .page-link:hover { color: var(--text); border-color: #49505e; background: var(--panel-3); }
+  .page-link.active { color: #fff; border-color: var(--accent); background: var(--accent-soft); }
+  .header-note { color: var(--muted); font-size: 12px; }
+
+  .feedback-wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: clamp(28px, 6vh, 72px) 24px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-height: calc(100vh - 64px);
+  }
+  .feedback-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 52px);
+    align-items: start;
+  }
+  .feedback-copy { animation: riseIn 0.7s ease both; }
+  .eyebrow {
+    color: #ff8ba0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0 0 16px;
+    font-size: clamp(34px, 4.8vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+  .lede {
+    margin: 0 0 28px;
+    color: #c3c8d1;
+    font-size: clamp(15px, 1.4vw, 17px);
+    line-height: 1.65;
+    max-width: 58ch;
+  }
+  .feedback-points {
+    list-style: none;
+    margin: 0 0 28px;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .feedback-points li { display: flex; gap: 13px; align-items: flex-start; }
+  .point-num {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 0, 51, 0.24);
+    background: rgba(255, 0, 51, 0.12);
+    color: #ff9ab0;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .feedback-points strong { display: block; font-size: 13.5px; }
+  .feedback-points small { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .privacy-note {
+    margin: 0;
+    padding: 13px 15px;
+    border-left: 2px solid rgba(255, 0, 51, 0.45);
+    border-radius: 0 10px 10px 0;
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .form-card {
+    background: linear-gradient(180deg, rgba(31, 35, 44, 0.96), rgba(23, 26, 33, 0.98));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: clamp(20px, 3vw, 34px);
+    box-shadow: var(--shadow);
+    animation: riseIn 0.8s 0.08s ease both;
+  }
+  .form-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .form-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .form-head h2 { margin: 0; font-size: clamp(21px, 2.8vw, 27px); letter-spacing: -0.02em; }
+  .form-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid rgba(52, 211, 153, 0.26);
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.1);
+    color: #8ce9c2;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .form-chip i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.12);
+  }
+  .form-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--form-height, 760px);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .form-shell iframe {
+    display: block;
+    width: 100%;
+    height: var(--form-height, 760px);
+    border: 0;
+    background: #fff;
+  }
+  .fallback {
+    flex: 1;
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 12px;
+    padding: clamp(24px, 4vw, 44px);
+    background:
+      radial-gradient(280px 190px at 100% 0%, rgba(255, 0, 51, 0.12), transparent 70%),
+      rgba(255, 255, 255, 0.025);
+  }
+  .fallback-mark {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 4px;
+    border-radius: 12px;
+    background: rgba(255, 0, 51, 0.14);
+    color: #ff9ab0;
+    font-size: 18px;
+  }
+  .fallback h3 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+  .fallback p { margin: 0; max-width: 46ch; color: #c3c8d1; font-size: 13.5px; line-height: 1.6; }
+  .fallback p.muted { color: var(--muted); font-size: 12.5px; }
+  .mail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgba(255, 0, 51, 0.22);
+  }
+  .mail-button:hover { opacity: 0.92; }
+  .form-foot { margin: 14px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .form-foot a { color: #c3c8d1; }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-soft);
+    color: var(--muted-2);
+    font-size: 11.5px;
+  }
+  .site-footer a { color: var(--muted); }
+  .site-footer a:hover { color: var(--text); }
+
+  @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 900px) {
+    .feedback-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .topbar { padding: 12px 16px; }
+    .feedback-wrap { padding: 24px 14px 36px; }
+    .brand-text small, .header-note { display: none; }
+    .form-head { flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feedback-copy, .form-card { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand" href="dashboard.html">
+      <img class="brand-mark" src="assets/channel-growth-logo.svg" alt="" aria-hidden="true" />
+      <span class="brand-text">
+        <strong>ChannelGrowth</strong>
+        <small>Creator feedback</small>
+      </span>
+    </a>
+    <nav class="page-nav" aria-label="Pages">
+      <a class="page-link" href="dashboard.html">Analytics</a>
+      <a class="page-link" href="content.html">Content</a>
+      <a class="page-link active" href="feedback.html" aria-current="page">Feedback</a>
+    </nav>
+  </div>
+  <div class="header-note">No sign-in needed</div>
+</header>
+
+<main class="feedback-wrap">
+  <div class="feedback-grid">
+    <section class="feedback-copy">
+      <div class="eyebrow">Feedback</div>
+      <h1>Help shape the next version of ChannelGrowth.</h1>
+      <p class="lede">
+        Found a bug, spotted something confusing, or have an idea for a chart, filter,
+        or calendar view? Tell us what would make ChannelGrowth more useful for your channel.
+      </p>
+      <ul class="feedback-points">
+        <li>
+          <span class="point-num">01</span>
+          <div>
+            <strong>Report a problem</strong>
+            <small>Broken data, an error message, or a workflow that slows you down.</small>
+          </div>
+        </li>
+        <li>
+          <span class="point-num">02</span>
+          <div>
+            <strong>Request a feature</strong>
+            <small>A new metric, comparison, export, or calendar view you would use.</small>
+          </div>
+        </li>
+        <li>
+          <span class="point-num">03</span>
+          <div>
+            <strong>Share an idea</strong>
+            <small>Small improvements, wording changes, or anything that would make the app clearer.</small>
+          </div>
+        </li>
+      </ul>
+      <p class="privacy-note">
+        Please do not include passwords, OAuth tokens, or viewer personal data.
+        Feedback is submitted through Google Forms or email and is separate from your channel analytics.
+      </p>
+    </section>
+
+    <section class="form-card" aria-labelledby="feedbackTitle">
+      <div class="form-head">
+        <div>
+          <span class="form-label">Feedback form</span>
+          <h2 id="feedbackTitle">Tell us what you think</h2>
+        </div>
+        <span class="form-chip"><i></i>Google Form</span>
+      </div>
+      <div class="form-shell">
+        <div class="fallback" id="feedbackFallback">
+          <div class="fallback-mark" aria-hidden="true">&#9993;</div>
+          <h3>The feedback form isn't available right now.</h3>
+          <p id="fallbackReason">
+            You can still send feedback directly by email. Please do not include
+            passwords, OAuth tokens, or viewer personal data.
+          </p>
+          <a class="mail-button" id="feedbackEmail" href="mailto:harinduvihan@gmail.com?subject=ChannelGrowth%20feedback">Email feedback</a>
+          <p class="muted" id="emailNote">This opens your email app with a new message addressed to the site owner.</p>
+        </div>
+        <iframe
+          id="feedbackFrame"
+          title="ChannelGrowth feedback form"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          hidden
+        ></iframe>
+      </div>
+      <p class="form-foot">
+        Prefer a full page? <a id="openForm" href="#" target="_blank" rel="noopener" hidden>Open the form in a new tab</a>
+        <span id="openFormFallback">The form will appear here once it is connected.</span>
+        Google's privacy policy applies when the form is connected.
+      </p>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <span>ChannelGrowth &mdash; feedback helps improve the dashboard for creators.</span>
+    <span><a href="dashboard.html">Analytics</a> &middot; <a href="content.html">Content</a> &middot; <a href="privacy.html">Privacy Policy</a> &middot; <a href="terms.html">Terms of Service</a></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var CFG = window.CHANNEL_GROWTH_CONFIG || {};
+  var formUrl = String(CFG.feedbackFormUrl || "").trim();
+  var formHeight = Number(CFG.feedbackFormHeight);
+  var supportEmail = String(CFG.supportEmail || "").trim();
+
+  if (formHeight > 0) {
+    document.documentElement.style.setProperty("--form-height", formHeight + "px");
+  }
+
+  // Accept either a plain Google Form URL or the full iframe embed code.
+  if (formUrl.indexOf("<iframe") !== -1) {
+    var srcMatch = formUrl.match(/src=["']([^"']+)["']/i);
+    if (srcMatch) formUrl = srcMatch[1].replace(/&amp;/g, "&");
+  }
+  var frame = document.getElementById("feedbackFrame");
+  var fallback = document.getElementById("feedbackFallback");
+  var fallbackReason = document.getElementById("fallbackReason");
+  var emailLink = document.getElementById("feedbackEmail");
+  var emailNote = document.getElementById("emailNote");
+  var openLink = document.getElementById("openForm");
+  var openFallback = document.getElementById("openFormFallback");
+
+  if (supportEmail) {
+    emailLink.href = "mailto:" + supportEmail + "?subject=" + encodeURIComponent("ChannelGrowth feedback");
+    emailLink.textContent = "Email " + supportEmail;
+  } else {
+    emailLink.hidden = true;
+    emailNote.textContent = "Use the GitHub profile linked in the footer to get in touch.";
+  }
+
+  function showFallback(reason) {
+    frame.hidden = true;
+    frame.removeAttribute("src");
+    fallback.hidden = false;
+    if (reason) fallbackReason.textContent = reason;
+  }
+
+  if (!formUrl || /^REPLACE/i.test(formUrl)) {
+    showFallback("The feedback form isn't available right now. You can still send feedback by email.");
+    return;
+  }
+
+  var embedUrl;
+  try {
+    embedUrl = new URL(formUrl, window.location.href);
+  } catch (err) {
+    showFallback("The feedback form link is invalid. Please use email instead.");
+    return;
+  }
+
+  if (embedUrl.protocol !== "https:") {
+    showFallback("The feedback form must use an HTTPS link. Please use email instead.");
+    return;
+  }
+
+  var viewUrl = new URL(embedUrl.href);
+  if (/(^|\.)docs\.google\.com$/i.test(embedUrl.hostname) && embedUrl.pathname.indexOf("/forms/") !== -1) {
+    embedUrl.searchParams.set("embedded", "true");
+  }
+  viewUrl.searchParams.delete("embedded");
+
+  frame.src = embedUrl.href;
+  frame.hidden = false;
+  fallback.hidden = true;
+  openLink.href = viewUrl.href;
+  openLink.hidden = false;
+  openFallback.hidden = true;
+})();
+</script>
+</body>
+</html>
