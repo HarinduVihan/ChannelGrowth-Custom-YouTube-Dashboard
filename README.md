@@ -48,6 +48,7 @@ A local dashboard for exploring how individual YouTube videos contribute to a ch
 - Subscriber total over time, estimated from daily gains/losses, anchored to the current count, and clamped at zero
 - Daily subscribers gained/lost chart
 - Content schedule page with auto-synced upcoming videos, Shorts, and premieres plus past upload dates
+- Feedback page with an embedded Google Form and an email fallback
 - Calendar and timeline views with type/status filters and open slots inferred from your upload cadence
 - Top-videos sidebar with type badges, IDs, signed totals, and progress bars
 - PNG download for every chart
@@ -74,6 +75,17 @@ Open <http://localhost:8080>. Add `http://localhost:8080` as an authorized JavaS
 
 To preview unbuilt source from `web/`, open <http://localhost:8080/dashboard.html> instead of the directory root.
 
+## Feedback form
+
+Create a Google Form, then open **Send > Embed** and copy the form URL or the iframe embed code. Add it to `web/config.js`:
+
+```js
+feedbackFormUrl: "https://docs.google.com/forms/d/e/FORM_ID/viewform?usp=sharing",
+feedbackFormHeight: 2481
+```
+
+`feedbackFormHeight` should match the `height` value from the Google Forms embed code. Feedback submissions are stored by Google Forms, not by ChannelGrowth. If `feedbackFormUrl` is empty, the Feedback page shows an email fallback using `supportEmail`.
+
 ## Build the static site
 
 ```bash
@@ -83,7 +95,7 @@ python scripts/build_static.py
 The build cleans `dist/` and copies:
 
 - `dashboard.html` -> `index.html` and `dashboard.html`
-- `content.html`, `privacy.html`, `terms.html`, `config.js`
+- `content.html`, `feedback.html`, `privacy.html`, `terms.html`, `config.js`
 - `vendor/chart.umd.min.js` and its license
 - `.nojekyll`
 - `CNAME` when a domain is configured
