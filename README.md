@@ -96,9 +96,12 @@ The build cleans `dist/` and copies:
 
 - `dashboard.html` -> `index.html` and `dashboard.html`
 - `content.html`, `feedback.html`, `privacy.html`, `terms.html`, `config.js`
+- `autoupdate.js` and a `version.json` build stamp
 - `vendor/chart.umd.min.js` and its license
 - `.nojekyll`
 - `CNAME` when a domain is configured
+
+Each HTML page is stamped with the build id at build time. On load, `autoupdate.js` fetches `version.json` with `cache: "no-store"`; if the deployed build is newer than the loaded page, it shows a small "newer version available" refresh prompt. This avoids stale tabs caused by GitHub Pages' 10-minute HTML cache.
 
 It does **not** write `data.json` or include cached analytics. If `web/config.js` still contains the placeholder client ID, the build stops with an error; set `ALLOW_PLACEHOLDER=1` to build a preview anyway:
 
@@ -164,6 +167,7 @@ The GitHub Actions workflow no longer uses `GOOGLE_CLIENT_SECRET`, `GOOGLE_TOKEN
 │   ├── dashboard.html         # sign-in, live API fetches, charts, top videos
 │   ├── content.html           # sign-in, upload calendar, timeline, open slots
 │   ├── config.js              # public Web OAuth client ID + scopes
+│   ├── autoupdate.js          # "newer version available" refresh prompt
 │   ├── privacy.html           # privacy policy
 │   ├── terms.html             # terms of service
 │   ├── CNAME                  # channelgrowth.me
