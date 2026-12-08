@@ -1,5 +1,7 @@
+import json
 import os
 import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
@@ -14,10 +16,12 @@ REQUIRED = (
     "privacy.html",
     "terms.html",
     "config.js",
+    "autoupdate.js",
     "vendor/chart.umd.min.js",
 )
 
 PLACEHOLDER = "REPLACE_WITH_WEB_CLIENT_ID"
+BUILD_TOKEN = "__BUILD_ID__"
 
 
 def custom_domain():
@@ -48,13 +52,26 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
 
-    shutil.copy2(WEB / "dashboard.html", DIST / "index.html")
-    shutil.copy2(WEB / "dashboard.html", DIST / "dashboard.html")
-    shutil.copy2(WEB / "content.html", DIST / "content.html")
-    shutil.copy2(WEB / "feedback.html", DIST / "feedback.html")
-    shutil.copy2(WEB / "privacy.html", DIST / "privacy.html")
-    shutil.copy2(WEB / "terms.html", DIST / "terms.html")
+    build_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+    def write_page(source, target):
+        text = (WEB / source).read_text(encoding="utf-8")
+        if BUILD_TOKEN not in text:
+            raise SystemExit("Missing " + BUILD_TOKEN + " placeholder in web/" + source)
+        (DIST / target).write_text(text.replace(BUILD_TOKEN, build_id), encoding="utf-8")
+
+    write_page("dashboard.html", "index.html")
+    write_page("dashboard.html", "dashboard.html")
+    write_page("content.html", "content.html")
+    write_page("feedback.html", "feedback.html")
+    write_page("privacy.html", "privacy.html")
+    write_page("terms.html", "terms.html")
     shutil.copy2(WEB / "config.js", DIST / "config.js")
+    shutil.copy2(WEB / "autoupdate.js", DIST / "autoupdate.js")
+
+    (DIST / "version.json").write_text(
+        json.dumps({"build": build_id}) + "\n", encoding="utf-8"
+    )
     (DIST / "assets").mkdir()
     shutil.copy2(ASSETS / "channel-growth-logo.svg", DIST / "assets" / "channel-growth-logo.svg")
     shutil.copy2(ASSETS / "channel-growth-logo-120.png", DIST / "assets" / "channel-growth-logo-120.png")
