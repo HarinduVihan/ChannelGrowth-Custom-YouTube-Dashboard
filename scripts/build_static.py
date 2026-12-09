@@ -22,6 +22,7 @@ REQUIRED = (
 
 PLACEHOLDER = "REPLACE_WITH_WEB_CLIENT_ID"
 BUILD_TOKEN = "__BUILD_ID__"
+CANONICAL_TOKEN = "__CANONICAL_URL__"
 
 
 def custom_domain():
@@ -53,24 +54,59 @@ def main():
     DIST.mkdir(parents=True)
 
     build_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    domain = custom_domain()
+    site = "https://" + (domain or "channelgrowth.me")
 
-    def write_page(source, target):
+    def write_page(source, target, canonical):
         text = (WEB / source).read_text(encoding="utf-8")
-        if BUILD_TOKEN not in text:
-            raise SystemExit("Missing " + BUILD_TOKEN + " placeholder in web/" + source)
-        (DIST / target).write_text(text.replace(BUILD_TOKEN, build_id), encoding="utf-8")
+        for token in (BUILD_TOKEN, CANONICAL_TOKEN):
+            if token not in text:
+                raise SystemExit("Missing " + token + " placeholder in web/" + source)
+        text = text.replace(BUILD_TOKEN, build_id).replace(CANONICAL_TOKEN, canonical)
+        (DIST / target).write_text(text, encoding="utf-8")
 
-    write_page("dashboard.html", "index.html")
-    write_page("dashboard.html", "dashboard.html")
-    write_page("content.html", "content.html")
-    write_page("feedback.html", "feedback.html")
-    write_page("privacy.html", "privacy.html")
-    write_page("terms.html", "terms.html")
+    write_page("dashboard.html", "index.html", site + "/")
+    write_page("dashboard.html", "dashboard.html", site + "/")
+    write_page("content.html", "content.html", site + "/content.html")
+    write_page("feedback.html", "feedback.html", site + "/feedback.html")
+    write_page("privacy.html", "privacy.html", site + "/privacy.html")
+    write_page("terms.html", "terms.html", site + "/terms.html")
     shutil.copy2(WEB / "config.js", DIST / "config.js")
     shutil.copy2(WEB / "autoupdate.js", DIST / "autoupdate.js")
 
     (DIST / "version.json").write_text(
         json.dumps({"build": build_id}) + "\n", encoding="utf-8"
+    )
+
+    sitemap_pages = (
+        ("", "1.0"),
+        ("content.html", "0.8"),
+        ("feedback.html", "0.6"),
+        ("privacy.html", "0.3"),
+        ("terms.html", "0.3"),
+    )
+    build_date = build_id[:4] + "-" + build_id[4:6] + "-" + build_id[6:8]
+    urls = "".join(
+        "  <url>\n"
+        "    <loc>" + site + "/" + path + "</loc>\n"
+        "    <lastmod>" + build_date + "</lastmod>\n"
+        "    <priority>" + priority + "</priority>\n"
+        "  </url>\n"
+        for path, priority in sitemap_pages
+    )
+    (DIST / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + urls
+        + "</urlset>\n",
+        encoding="utf-8",
+    )
+    (DIST / "robots.txt").write_text(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "\n"
+        "Sitemap: " + site + "/sitemap.xml\n",
+        encoding="utf-8",
     )
     (DIST / "assets").mkdir()
     shutil.copy2(ASSETS / "channel-growth-logo.svg", DIST / "assets" / "channel-growth-logo.svg")
@@ -79,7 +115,6 @@ def main():
     shutil.copytree(WEB / "vendor", DIST / "vendor")
     (DIST / ".nojekyll").write_text("", encoding="utf-8")
 
-    domain = custom_domain()
     if domain:
         (DIST / "CNAME").write_text(domain + "\n", encoding="utf-8")
 
