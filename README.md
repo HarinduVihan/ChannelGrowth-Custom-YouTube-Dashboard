@@ -97,9 +97,12 @@ The build cleans `dist/` and copies:
 - `dashboard.html` -> `index.html` and `dashboard.html`
 - `content.html`, `feedback.html`, `privacy.html`, `terms.html`, `config.js`
 - `autoupdate.js` and a `version.json` build stamp
+- `robots.txt` and `sitemap.xml`
 - `vendor/chart.umd.min.js` and its license
 - `.nojekyll`
 - `CNAME` when a domain is configured
+
+HTML pages also get a `<link rel="canonical">` pointing at the preferred URL (`/` for the dashboard, `.html` for the rest), so duplicate paths such as `/dashboard` and `/index.html` consolidate in search results.
 
 Each HTML page is stamped with the build id at build time. On load, `autoupdate.js` fetches `version.json` with `cache: "no-store"`; if the deployed build is newer than the loaded page, it shows a small "newer version available" refresh prompt. This avoids stale tabs caused by GitHub Pages' 10-minute HTML cache.
 
